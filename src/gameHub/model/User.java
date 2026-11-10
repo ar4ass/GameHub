@@ -1,0 +1,73 @@
+package gameHub.model;
+
+public class User {
+
+    private String idUser;
+    private String username;
+    private String email;
+    private String password;
+    private double saldo;
+
+    public User(String idUser, String username,
+                String email, String password) {
+
+        this.idUser = idUser;
+        this.username = username;
+        this.email = email;
+        this.password = password;
+        this.saldo = 0;
+    }
+
+    public String getIdUser() {
+        return idUser;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public double getSaldo() {
+        return saldo;
+    }
+
+    public void setUsername(String username) {
+        if (username != null && !username.trim().isEmpty()) {
+            this.username = username;
+        }
+    }
+
+    public void setEmail(String email) {
+        if (email != null && email.contains("@")) {
+            this.email = email;
+        }
+    }
+
+    public boolean verifikasiPassword(String password) {
+        return this.password.equals(password);
+    }
+
+    public void topUp(double jumlah) {
+
+        if (jumlah > 0) {
+            saldo += jumlah;
+
+            System.out.println("\nTop up berhasil!");
+            System.out.println("Saldo sekarang: Rp" + saldo);
+
+        } else {
+            System.out.println("Jumlah top up tidak valid!");
+        }
+    }
+
+    public void tampilkanProfil() {
+
+        System.out.println("ID User  : " + idUser);
+        System.out.println("Username : " + username);
+        System.out.println("Email    : " + email);
+        System.out.println("Saldo    : Rp" + saldo);
+    }
+}
