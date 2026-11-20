@@ -1,6 +1,6 @@
 package gameHub.model;
 
-public class User {
+public abstract class User {
 
     private String idUser;
     private String username;
@@ -8,8 +8,7 @@ public class User {
     private String password;
     private double saldo;
 
-    public User(String idUser, String username,
-                String email, String password) {
+    public User(String idUser, String username, String email, String password) {
 
         this.idUser = idUser;
         this.username = username;
@@ -70,4 +69,7 @@ public class User {
         System.out.println("Email    : " + email);
         System.out.println("Saldo    : Rp" + saldo);
     }
+    
+    public abstract void tampilkanMenu();
+    
 }

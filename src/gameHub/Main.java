@@ -1,31 +1,43 @@
-package gamehub;
+package gameHub;
 
-import gameHub.model.Game;
-import gameHub.model.GamePremium;
-import gameHub.model.FreeGame;
-import gameHub.model.User;
-
-import java.util.ArrayList;
+import gameHub.model.*;
+import gameHub.service.AuthService;
 
 public class Main {
 
-    public static void main(String[] args) {   
-    User user1 = new User(
-        "U001",
-        "rasya",
-        "rasya@gmail.com",
-        "gamehub123"
-    );
+    public static void main(String[] args) {
 
-    user1.tampilkanProfil();
+        AuthService auth = new AuthService();
 
-    user1.topUp(100000);
-    user1.topUp(50000);
+        // Membuat akun
+        auth.tambahUser(new Admin(
+            "ADM001", "admin", "admin@gmail.com", "123"
+        ));
 
-    if (user1.verifikasiPassword("gamehub123")) {
-        System.out.println("\nLogin berhasil!");
-    } else {
-        System.out.println("Password salah!");
+        auth.tambahUser(new Developer(
+            "DEV001", "rasya_dev",
+            "dev@gmail.com", "123", "Rasya Games"
+        ));
+
+        auth.tambahUser(new Customer(
+            "CUS001", "rasya",
+            "customer@gmail.com", "123"
+        ));
+
+        // Simulasi login
+        User userLogin = auth.login("rasya", "123");
+
+        if (userLogin != null) {
+
+            System.out.println("Login berhasil!");
+            userLogin.tampilkanProfil();
+
+            userLogin.tampilkanMenu();
+
+        } else {
+            System.out.println("Username atau password salah!");
         }
     }
+    
+    
 }
