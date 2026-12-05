@@ -1,19 +1,35 @@
 package gameHub.model;
 
+import gameHub.service.GameService;
+
 public class Admin extends User {
-    
-    public Admin(String idUser, String username, String email, String password){
-        
-        super(idUser, username, email, password);
+
+    public Admin(String id, String username,
+                 String email, String password) {
+
+        super(id, username, email, password);
     }
-    
+
+    public void verifikasiGame(
+            GameService service,
+            String idGame,
+            GameStatus status) {
+
+        System.out.println("Admin " + getUsername()
+                + " sedang memverifikasi game...");
+
+        service.verifikasiGame(idGame, status);
+    }
+
+    public String getIdAdmin() {
+        return getIdUser();
+    }
+
     @Override
-    public void tampilkanMenu(){
+    public void tampilkanMenu() {
         System.out.println("=== MENU ADMIN ===");
-        System.out.println("1. Kelola Pengguna");
+        System.out.println("1. Lihat Game");
         System.out.println("2. Verifikasi Game");
-        System.out.println("3. Kelola Transaksi");
-        System.out.println("4. Distribusi Pendapatan");
-        System.out.println("5. Logout");
+        System.out.println("3. Kelola Pengguna");
     }
 }

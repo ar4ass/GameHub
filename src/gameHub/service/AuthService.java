@@ -25,10 +25,14 @@ public class AuthService {
         return null;
     }
     
-    public boolean usernameSudahdiGunakan(String username){
-        for(User user : daftarUser){
-            return true;
+    
+    public boolean usernameSudahdiGunakan(String username) {
+        for (User user : daftarUser) {
+            if (user.getUsername().equalsIgnoreCase(username)) {
+                return true;
+            }
         }
+
         return false;
     }
     

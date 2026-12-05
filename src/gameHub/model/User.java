@@ -61,6 +61,28 @@ public abstract class User {
             System.out.println("Jumlah top up tidak valid!");
         }
     }
+    
+    
+    public boolean kurangiSaldo(double jumlah) {
+
+        if (jumlah <= 0) {
+            System.out.println("Jumlah pembayaran tidak valid!");
+            return false;
+        }
+
+        if (saldo < jumlah) {
+            System.out.println("Saldo tidak mencukupi!");
+            return false;
+        }
+
+        saldo -= jumlah;
+
+        System.out.println("Pembayaran berhasil!");
+        System.out.println("Sisa saldo: Rp" + saldo);
+
+        return true;
+    }
+
 
     public void tampilkanProfil() {
 

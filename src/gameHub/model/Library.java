@@ -1,4 +1,3 @@
-
 package gameHub.model;
 
 import java.util.ArrayList;
@@ -18,9 +17,16 @@ public class Library {
         return pemilik;
     }
 
+    
     public boolean tambahGame(Game game) {
+
         if (game == null) {
             System.out.println("Game tidak valid!");
+            return false;
+        }
+
+        if (game.getStatus() != GameStatus.APPROVED) {
+            System.out.println("Game belum disetujui Admin!");
             return false;
         }
 
@@ -31,9 +37,13 @@ public class Library {
 
         daftarGame.add(game);
 
-        System.out.println(game.getNamaGame() + " berhasil ditambahkan!");
+        System.out.println(
+            game.getNamaGame() + " berhasil ditambahkan ke Library!"
+        );
+
         return true;
     }
+
 
     public boolean hapusGame(String idGame) {
         Iterator<Game> iterator = daftarGame.iterator();

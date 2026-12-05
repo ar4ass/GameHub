@@ -3,7 +3,7 @@ package gameHub.model;
 public class GamePremium extends Game{
     private double diskon;
     
-    public GamePremium(String idGame, String namaGame, String genre, String developer, double harga, String deskripsi, double diskon){
+    public GamePremium(String idGame, String namaGame, String genre, Developer developer, double harga, String deskripsi, double diskon){
         super(idGame,namaGame,genre,developer,harga,deskripsi);
         this.diskon = diskon;   
     }
