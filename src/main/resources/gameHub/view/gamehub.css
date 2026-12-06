@@ -1,0 +1,78 @@
+.root {
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-font-size: 14px;
+    -fx-background-color: #050a1a;
+    -fx-text-fill: #f5f7ff;
+}
+
+.app-shell, .page-content { -fx-background-color: #050a1a; }
+.topbar { -fx-background-color: #080f25; -fx-border-color: transparent transparent #1b2850 transparent; }
+.navigation-bar { -fx-background-color: #070e22; -fx-border-color: transparent transparent #1b2850 transparent; }
+.welcome-label { -fx-text-fill: #c9d4f0; -fx-font-weight: bold; }
+.balance-label { -fx-text-fill: #4ade80; -fx-font-weight: bold; }
+.footer { -fx-background-color: #080f25; -fx-text-fill: #8fa0c8; -fx-font-size: 12px; }
+.content-scroll { -fx-background: #050a1a; -fx-background-color: #050a1a; -fx-border-color: transparent; }
+.content-scroll > .viewport { -fx-background-color: #050a1a; }
+.page-title { -fx-font-size: 27px; -fx-font-weight: 900; -fx-text-fill: #f5f7ff; }
+.section-title { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #c9d4f0; }
+.card-title { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #f5f7ff; }
+.body-text { -fx-text-fill: #e1e7fa; }
+.muted { -fx-text-fill: #8fa0c8; -fx-font-size: 13px; }
+.field-label { -fx-font-weight: bold; -fx-text-fill: #c9d4f0; }
+.price { -fx-text-fill: #f5f7ff; -fx-font-weight: bold; }
+.price-free { -fx-text-fill: #4ade80; -fx-font-weight: bold; }
+.large-price { -fx-font-size: 28px; -fx-font-weight: 900; -fx-text-fill: #2ba8ff; }
+.stat-value { -fx-font-size: 24px; -fx-font-weight: 900; -fx-text-fill: #2ba8ff; }
+.art-letter { -fx-font-size: 82px; -fx-font-weight: 900; -fx-text-fill: rgba(255,255,255,0.28); }
+.warning-text { -fx-text-fill: #fbbf24; }
+
+.panel, .game-card, .auth-card {
+    -fx-background-color: #0b1330;
+    -fx-border-color: #1b2850;
+    -fx-border-radius: 16px;
+    -fx-background-radius: 16px;
+}
+.panel { -fx-padding: 16px; }
+.game-card { -fx-padding: 12px; -fx-pref-width: 238px; }
+.game-card:hover, .panel:hover { -fx-border-color: #2ba8ff; -fx-effect: dropshadow(gaussian, rgba(43,168,255,0.16), 18, 0.12, 0, 2); }
+
+.button { -fx-cursor: hand; -fx-font-weight: bold; -fx-padding: 9px 15px; -fx-background-radius: 12px; -fx-border-radius: 12px; }
+.primary-button, .nav-button.selected, .chip.selected {
+    -fx-background-color: linear-gradient(to right, #1d63e8, #6d28d9);
+    -fx-text-fill: white;
+    -fx-border-color: transparent;
+}
+.secondary-button, .nav-button, .chip {
+    -fx-background-color: rgba(255,255,255,0.05);
+    -fx-text-fill: #c9d4f0;
+    -fx-border-color: #2a3a6b;
+    -fx-border-radius: 12px;
+}
+.link-button { -fx-background-color: transparent; -fx-text-fill: #2ba8ff; -fx-border-color: transparent; }
+.danger-button { -fx-background-color: rgba(255,92,122,0.08); -fx-text-fill: #ff8fa6; -fx-border-color: #7a2b45; }
+.nav-button { -fx-min-height: 38px; -fx-background-color: transparent; -fx-border-color: transparent; }
+.nav-button:hover, .secondary-button:hover, .chip:hover { -fx-border-color: #2ba8ff; -fx-effect: dropshadow(gaussian, rgba(43,168,255,0.28), 12, 0.1, 0, 0); }
+.chip { -fx-background-radius: 22px; -fx-border-radius: 22px; }
+
+.text-field, .password-field, .text-area, .combo-box {
+    -fx-background-color: #070e26;
+    -fx-text-fill: #f5f7ff;
+    -fx-prompt-text-fill: #8090ba;
+    -fx-border-color: #2a3a6b;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-padding: 9px 12px;
+}
+.text-area .content { -fx-background-color: #070e26; }
+.combo-box .list-cell { -fx-text-fill: #f5f7ff; -fx-background-color: #0b1330; }
+.error-message { -fx-text-fill: #ff8fa6; }
+.badge { -fx-padding: 4px 10px; -fx-background-radius: 18px; -fx-font-size: 12px; -fx-font-weight: bold; }
+.badge.good { -fx-background-color: rgba(74,222,128,0.14); -fx-text-fill: #4ade80; }
+.badge.warning { -fx-background-color: rgba(251,191,36,0.14); -fx-text-fill: #fbbf24; }
+.badge.bad { -fx-background-color: rgba(255,92,122,0.14); -fx-text-fill: #ff8fa6; }
+.separator .line { -fx-border-color: #1b2850; }
+
+.auth-page { -fx-background-color: linear-gradient(to bottom right, #050a1a, #111c43); }
+.auth-card { -fx-padding: 26px; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 28, 0.18, 0, 8); }
+.auth-page .subtitle { -fx-text-fill: #8fa0c8; }
+.auth-page .muted-text { -fx-text-fill: #8fa0c8; }

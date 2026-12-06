@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Struk pembelian GameHub.
+    Data diambil langsung dari database SQLite melalui koneksi JDBC (Koneksi.open()),
+    parameter idTransaksi diisi oleh gameHub.report.ReceiptReportService.
+-->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="struk" language="java"
+              pageWidth="360" pageHeight="720"
+              columnWidth="320"
+              leftMargin="20" rightMargin="20" topMargin="24" bottomMargin="24">
+
+    <parameter name="idTransaksi" class="java.lang.String"/>
+
+    <queryString language="SQL"><![CDATA[
+SELECT t.id_transaksi AS id_transaksi,
+       t.tanggal AS tanggal,
+       t.total AS total,
+       t.status AS status_transaksi,
+       u.username AS pembeli,
+       COALESCE(u.email, '') AS email,
+       COALESCE(p.metode, '-') AS metode,
+       COALESCE(COALESCE(d.nama_game_snapshot, g.nama_game), '-') AS item_nama,
+       COALESCE(d.harga_beli, 0) AS item_harga
+FROM transaksi t
+JOIN users u ON u.id_user = t.id_user
+LEFT JOIN pembayaran p ON p.id_transaksi = t.id_transaksi
+LEFT JOIN detail_transaksi d ON d.id_transaksi = t.id_transaksi
+LEFT JOIN games g ON g.id_game = d.id_game
+WHERE t.id_transaksi = $P{idTransaksi}
+ORDER BY d.id_detail
+    ]]></queryString>
+
+    <field name="id_transaksi" class="java.lang.String"/>
+    <field name="tanggal" class="java.lang.String"/>
+    <field name="total" class="java.lang.Double"/>
+    <field name="status_transaksi" class="java.lang.String"/>
+    <field name="pembeli" class="java.lang.String"/>
+    <field name="email" class="java.lang.String"/>
+    <field name="metode" class="java.lang.String"/>
+    <field name="item_nama" class="java.lang.String"/>
+    <field name="item_harga" class="java.lang.Double"/>
+
+    <group name="Transaksi">
+        <groupExpression><![CDATA[$F{id_transaksi}]]></groupExpression>
+        <groupHeader>
+            <band height="168">
+                <staticText>
+                    <reportElement x="0" y="0" width="320" height="26"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="20" isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[GAMEHUB]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement x="0" y="28" width="320" height="14"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="10" isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[STRUK PEMBELIAN]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement x="0" y="44" width="320" height="12" forecolor="#777777"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="8"/>
+                    </textElement>
+                    <text><![CDATA[Terima kasih sudah bermain bersama GameHub.]]></text>
+                </staticText>
+
+                <line>
+                    <reportElement x="0" y="62" width="320" height="1"/>
+                    <graphicElement>
+                        <pen lineWidth="0.75" lineColor="#999999"/>
+                    </graphicElement>
+                </line>
+
+                <staticText>
+                    <reportElement x="0" y="70" width="90" height="13" forecolor="#666666"/>
+                    <textElement verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="9"/>
+                    </textElement>
+                    <text><![CDATA[ID Transaksi]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="90" y="70" width="230" height="13"/>
+                    <textElement verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="9" isBold="true"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$F{id_transaksi}]]></textFieldExpression>
+                </textField>
+
+                <staticText>
+                    <reportElement x="0" y="85" width="90" height="13" forecolor="#666666"/>
+                    <textElement verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="9"/>
+                    </textElement>
+                    <text><![CDATA[Tanggal]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="90" y="85" width="230" height="13"/>
+                    <textElement verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="9" isBold="true"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$F{tanggal}]]></textFieldExpression>
+                </textField>
+
+                <staticText>
+                    <reportElement x="0" y="100" width="90" height="13" forecolor="#666666"/>
+                    <textElement verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="9"/>
+                    </textElement>
+                    <text><![CDATA[Pembeli]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="90" y="100" width="230" height="13"/>
+                    <textElement verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="9" isBold="true"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$F{pembeli} + ($F{email} == null || $F{email}.isEmpty() ? "" : "  (" + $F{email} + ")")]]></textFieldExpression>
+                </textField>
+
+                <staticText>
+                    <reportElement x="0" y="115" width="90" height="13" forecolor="#666666"/>
+                    <textElement verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="9"/>
+                    </textElement>
+                    <text><![CDATA[Metode Bayar]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="90" y="115" width="230" height="13"/>
+                    <textElement verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="9" isBold="true"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$F{metode}]]></textFieldExpression>
+                </textField>
+
+                <staticText>
+                    <reportElement x="0" y="130" width="90" height="13" forecolor="#666666"/>
+                    <textElement verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="9"/>
+                    </textElement>
+                    <text><![CDATA[Status]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="90" y="130" width="230" height="13"/>
+                    <textElement verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="9" isBold="true"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA["SUKSES".equals($F{status_transaksi}) ? "Berhasil" : "Dibatalkan"]]></textFieldExpression>
+                </textField>
+
+                <line>
+                    <reportElement x="0" y="147" width="320" height="1"/>
+                    <graphicElement>
+                        <pen lineWidth="0.75" lineColor="#999999"/>
+                    </graphicElement>
+                </line>
+
+                <staticText>
+                    <reportElement x="0" y="152" width="200" height="12"/>
+                    <textElement verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="8" isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[ITEM]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement x="210" y="152" width="110" height="12"/>
+                    <textElement textAlignment="Right" verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="8" isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[HARGA]]></text>
+                </staticText>
+            </band>
+        </groupHeader>
+        <groupFooter>
+            <band height="58">
+                <line>
+                    <reportElement x="0" y="2" width="320" height="1"/>
+                    <graphicElement>
+                        <pen lineWidth="0.75" lineColor="#999999"/>
+                    </graphicElement>
+                </line>
+                <staticText>
+                    <reportElement x="0" y="10" width="140" height="18"/>
+                    <textElement verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="11" isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[TOTAL]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="150" y="10" width="170" height="18"/>
+                    <textElement textAlignment="Right" verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="13" isBold="true"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA["Rp " + String.format("%,.0f", $F{total}).replace(',', '.')]]></textFieldExpression>
+                </textField>
+                <staticText>
+                    <reportElement x="0" y="36" width="320" height="12" forecolor="#777777"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle">
+                        <font fontName="SansSerif" size="7"/>
+                    </textElement>
+                    <text><![CDATA[Struk ini dibuat otomatis oleh GameHub dan sah tanpa tanda tangan.]]></text>
+                </staticText>
+            </band>
+        </groupFooter>
+    </group>
+
+    <detail>
+        <band height="16">
+            <textField textAdjust="CutText">
+                <reportElement x="0" y="1" width="200" height="14"/>
+                <textElement verticalAlignment="Middle">
+                    <font fontName="SansSerif" size="9"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$F{item_nama}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="210" y="1" width="110" height="14"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle">
+                    <font fontName="SansSerif" size="9"/>
+                </textElement>
+                <textFieldExpression><![CDATA["Rp " + String.format("%,.0f", $F{item_harga}).replace(',', '.')]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="20">
+            <textField>
+                <reportElement x="0" y="2" width="320" height="12" forecolor="#999999"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font fontName="SansSerif" size="7"/>
+                </textElement>
+                <textFieldExpression><![CDATA["Dicetak: " + new java.text.SimpleDateFormat("dd-MM-yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+</jasperReport>

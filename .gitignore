@@ -1,0 +1,9 @@
+/target/
+/build/
+/dist/
+/out/
+/.idea/
+/*.iml
+/database.db
+/.run/
+/META-INF/
