@@ -1,0 +1,52 @@
+@startuml alur-pembelian
+start
+:Store: cari game / pilih genre;
+:Buka DETAIL GAME;
+if (Sudah dimiliki?) then (ya)
+  :Tombol "SUDAH DIMILIKI" (nonaktif);
+  stop
+else (tidak)
+endif
+if (Game gratis?) then (ya)
+  :AMBIL GRATIS;
+  :INSERT library;
+  :statistik_game.terjual + 1;
+  :Notifikasi ke pembeli dan developer;
+  :Buka LIBRARY;
+  stop
+else (tidak)
+  :TAMBAH KE KERANJANG\n(INSERT keranjang);
+  :Buka KERANJANG;
+  :CHECKOUT: pilih metode pembayaran;
+  if (Metode?) then (Transfer Bank)
+    if (Nomor rekening 8-16 digit?) then (tidak)
+      :Pesan validasi;
+      stop
+    else (ya)
+    endif
+  else (E-Wallet)
+    if (Saldo mencukupi?) then (tidak)
+      :Pesan "Saldo tidak cukup.\nTop up dulu di menu Saldo.";
+      stop
+    else (ya)
+      :Potong saldo + catat riwayat_saldo;
+    endif
+  endif
+  :INSERT transaksi (status SUKSES);
+  :INSERT pembayaran (status Berhasil);
+  :Untuk setiap game di keranjang lakukan langkah berikut;
+  :detail_transaksi (snapshot nama & harga beli);
+  :INSERT library;
+  :pendapatan_developer = 70% harga;
+  :statistik_game (terjual+1, omzet+harga);
+  :Notifikasi ke pembeli dan developer;
+  :Kosongkan keranjang;
+  :COMMIT (bila ada error: ROLLBACK);
+  :Halaman STRUK pembelian;
+  if (Klik CETAK STRUK?) then (ya)
+    :ReceiptReportService membuat PDF\ndi folder GameHub/struk/struk-XX001.pdf;
+  else (tidak)
+  endif
+  stop
+endif
+@enduml

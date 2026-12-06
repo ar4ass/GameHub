@@ -1,0 +1,31 @@
+@startuml arsitektur
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+actor "Pengguna" as user
+
+package "Aplikasi GameHub" {
+  [View\nFXML + CSS] as view
+  [Controller\nAuth / Register / Dashboard] as ctrl
+  [Service\nGameHubService\n(aturan bisnis)] as svc
+  [Report\nReceiptReportService] as rep
+  [DAO\nUserDao / GameDao / MarketplaceDao] as dao
+  [Model + DTO] as model
+  [Koneksi\n(SQLite JDBC)] as kon
+}
+
+database "database.db" as db
+file "struk-XX001.pdf" as pdf
+
+user --> view : klik / ketik
+view --> ctrl : event
+ctrl --> svc : panggil fungsi bisnis
+ctrl --> rep : cetak struk
+svc --> dao : query / update
+svc --> model : membuat objek domain
+dao --> model : memetakan baris tabel
+dao --> kon
+kon --> db
+rep --> kon
+rep --> pdf
+@enduml

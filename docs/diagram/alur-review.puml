@@ -1,0 +1,28 @@
+@startuml alur-review
+start
+:Developer mengisi form game;
+if (Harga = 0?) then (ya)
+  :Objek FreeGame (harga 0, diskon 0);
+else (tidak)
+  :Objek GamePremium (harga dasar + diskon 0-90%);
+endif
+:Status game = PENDING;
+:Notifikasi ke semua Admin;
+:Admin membuka menu REVIEW;
+if (Keputusan Admin?) then (SETUJUI)
+  :Status = APPROVED;
+  :Game tampil di Store;
+  :Notifikasi ke Developer;
+else (TOLAK)
+  :Status = REJECTED + alasan_penolakan;
+  :Notifikasi alasan ke Developer;
+  if (Developer mengirim ulang?) then (ya)
+    :Status = PENDING lagi;
+    :Notifikasi Admin;
+  else (tidak)
+    :Developer dapat menghapus game;
+    stop
+  endif
+endif
+stop
+@enduml

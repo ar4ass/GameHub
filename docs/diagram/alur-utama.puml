@@ -1,0 +1,36 @@
+@startuml alur-utama
+start
+:Menjalankan aplikasi\n(mvn javafx:run atau java -jar GameHub.jar);
+:DatabaseInitializer.inisialisasi()\nmembuat tabel yang belum ada, menambah kolom baru,\nmengisi data demo bila database masih kosong;
+:AppContext membaca sesi login\nyang tersimpan pada tabel app_session;
+if (Sesi ditemukan?) then (ya)
+else (tidak)
+  :Halaman Login;
+  if (Pengguna baru?) then (ya)
+    :Halaman Registrasi\n(Pembeli atau Developer);
+    :Validasi input + simpan akun baru;
+    :Notifikasi "Selamat datang di GameHub!";
+  else (tidak)
+  endif
+  :Masukkan email/username dan password;
+  if (Cocok?) then (tidak)
+    if (Akun disuspend?) then (ya)
+      :Pesan "Akun ini sedang disuspend oleh Admin.";
+    else (tidak)
+      :Pesan "Email/username atau password tidak cocok.";
+    endif
+    stop
+  else (ya)
+    :Simpan sesi ke tabel app_session;
+  endif
+endif
+:Dashboard sesuai peran;
+if (Peran?) then (Pembeli)
+  :Menu STORE, LIBRARY, SALDO,\nKERANJANG, NOTIFIKASI, PROFIL;
+elseif (Developer) then (Developer)
+  :Menu DASHBOARD penjualan,\nTAMBAH GAME (form tambah/edit);
+else (Admin)
+  :Menu DASHBOARD, REVIEW,\nKATALOG, AKUN, TRANSAKSI;
+endif
+stop
+@enduml

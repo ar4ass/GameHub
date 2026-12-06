@@ -1,0 +1,21 @@
+@startuml sequence-checkout
+skinparam shadowing false
+actor Pembeli
+participant "DashboardController" as ctrl
+participant "GameHubService" as svc
+participant "MarketplaceDao" as dao
+database "SQLite" as db
+
+Pembeli -> ctrl : klik BAYAR
+ctrl -> svc : prosesCheckout(customer, metode, rekening)
+svc -> dao : prosesCheckout(...)
+dao -> db : BEGIN (autoCommit = false)
+dao -> db : cek keranjang, status game, kepemilikan, saldo
+dao -> db : INSERT transaksi + pembayaran
+dao -> db : INSERT detail_transaksi (snapshot), library,\npendapatan_developer (70%), statistik_game
+dao -> db : INSERT riwayat_saldo + notifikasi\nDELETE keranjang
+dao -> db : COMMIT
+dao --> svc : TransactionRecord
+svc --> ctrl : TransactionRecord
+ctrl -> ctrl : tampilkanStruk()
+@enduml

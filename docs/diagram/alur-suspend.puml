@@ -1,0 +1,19 @@
+@startuml alur-suspend
+start
+:Admin membuka menu AKUN;
+if (Aksi?) then (SUSPEND)
+  :users.aktif = 0;
+  :Notifikasi "Akun Anda disuspend oleh Admin.";
+else (AKTIFKAN)
+  :users.aktif = 1;
+  :Notifikasi "Akun Anda diaktifkan kembali oleh Admin.";
+endif
+:Pemilik akun mencoba login;
+if (Akun aktif?) then (tidak)
+  :Login ditolak\n("Akun ini sedang disuspend oleh Admin.");
+  stop
+else (ya)
+endif
+:Login berhasil, dashboard dibuka;
+stop
+@enduml

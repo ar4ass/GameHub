@@ -1,0 +1,131 @@
+@startuml erd
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+
+entity "users" as users {
+  * id_user : TEXT PK
+  --
+  username : TEXT UNIQUE
+  email : TEXT UNIQUE
+  password : TEXT
+  saldo : REAL
+  role : TEXT
+  nama_studio : TEXT
+  aktif : INTEGER
+  profil_internal : INTEGER
+  created_at : TEXT
+}
+
+entity "games" as games {
+  * id_game : TEXT PK
+  --
+  nama_game : TEXT
+  genre : TEXT
+  id_developer : TEXT FK
+  tipe : TEXT
+  harga : REAL
+  diskon : REAL
+  deskripsi : TEXT
+  status : TEXT
+  diturunkan : INTEGER
+  alasan_penolakan : TEXT
+  warna_1 : TEXT
+  warna_2 : TEXT
+}
+
+entity "keranjang" as keranjang {
+  * id_user : TEXT FK
+  * id_game : TEXT FK
+  ditambahkan : TEXT
+}
+
+entity "library" as library {
+  * id_user : TEXT FK
+  * id_game : TEXT FK
+  tanggal_dapat : TEXT
+}
+
+entity "transaksi" as transaksi {
+  * id_transaksi : TEXT PK
+  --
+  id_user : TEXT FK
+  tanggal : TEXT
+  total : REAL
+  status : TEXT
+}
+
+entity "detail_transaksi" as detail {
+  * id_detail : INTEGER PK
+  --
+  id_transaksi : TEXT FK
+  id_game : TEXT FK
+  harga_beli : REAL
+  nama_game_snapshot : TEXT
+}
+
+entity "pembayaran" as pembayaran {
+  * id_pembayaran : TEXT PK
+  --
+  id_transaksi : TEXT FK
+  metode : TEXT
+  status : TEXT
+}
+
+entity "pendapatan_developer" as pendapatan {
+  * id_pendapatan : INTEGER PK
+  --
+  id_developer : TEXT FK
+  id_detail : INTEGER FK
+  jumlah : REAL
+  status : TEXT
+  tanggal_bayar : TEXT
+}
+
+entity "statistik_game" as statistik {
+  * id_game : TEXT PK
+  --
+  terjual : INTEGER
+  omzet : REAL
+}
+
+entity "riwayat_saldo" as riwayat {
+  * id_riwayat : INTEGER PK
+  --
+  id_user : TEXT FK
+  tanggal : TEXT
+  keterangan : TEXT
+  jumlah : REAL
+}
+
+entity "notifikasi" as notifikasi {
+  * id_notifikasi : INTEGER PK
+  --
+  id_user : TEXT FK
+  tanggal : TEXT
+  pesan : TEXT
+  dibaca : INTEGER
+}
+
+entity "app_session" as sesi {
+  * slot : INTEGER PK
+  --
+  id_user : TEXT FK
+}
+
+users ||--o{ games : "developer"
+users ||--o{ keranjang
+games ||--o{ keranjang
+users ||--o{ library
+games ||--o{ library
+users ||--o{ transaksi : "pembeli"
+transaksi ||--|{ detail
+games ||--o{ detail
+transaksi ||--|| pembayaran
+detail ||--o| pendapatan
+users ||--o{ pendapatan : "70%"
+users ||--o{ riwayat
+users ||--o{ notifikasi
+users ||--o| sesi
+games ||--|| statistik
+@enduml
