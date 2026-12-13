@@ -1,9 +1,20 @@
+# Hasil build Maven
 /target/
 /build/
 /dist/
 /out/
-/.idea/
-/*.iml
-/database.db
+
+# Berkas IDE (berlaku juga di subfolder seperti src/main)
+.idea/
+*.iml
+
+# Database SQLite lokal + berkas pendamping (jangan pernah di-commit)
+database.db
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Lain-lain
 /.run/
 /META-INF/

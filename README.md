@@ -314,7 +314,41 @@ Jalankan dari folder akar proyek agar file `database.db` yang dipakai adalah yan
 mvn javafx:run
 ```
 
+### Menjalankan tanpa IDE (Windows)
+
+Repositori ini menyertakan `GameHub.jar` (hasil build terakhir) dan `GameHub.bat`.
+
+1. Pasang **JDK 25** atau lebih baru (`java -version` harus berhasil).
+2. Klik dua kali `GameHub.bat` â€” atau jalankan dari terminal di folder proyek.
+
+Launcher otomatis berpindah ke folder aplikasi, memakai `database.db` di folder yang sama,
+dan menambahkan `--enable-native-access=ALL-UNNAMED` agar tidak muncul peringatan di JDK baru.
+Berkas `GameHub.bat` juga bisa di-pin ke taskbar agar terasa seperti aplikasi desktop.
+
+Menjalankan manual di terminal:
+
+```bash
+java -jar GameHub.jar
+```
+
+Catatan: JAR ini memuat pustaka native **Windows**, jadi hanya berjalan di Windows.
+Jika `database.db` belum ada, aplikasi membuatnya otomatis beserta data demo.
+
 ### Membuat JAR yang bisa dijalankan di luar IDE
+
+Maven tidak perlu dipasang â€” gunakan Maven Wrapper yang sudah disertakan:
+
+```bash
+# Windows
+mvnw.cmd clean package
+# macOS / Linux
+./mvnw clean package
+```
+
+Hasil build otomatis disalin menjadi `GameHub.jar` di akar proyek (plugin `maven-antrun-plugin`
+pada `pom.xml`), sehingga berkas yang dibagikan/di-commit selalu sama dengan build terakhir.
+
+### Membuat JAR versi target/ (cara lama, tetap berlaku)
 
 ```bash
 mvn clean package
