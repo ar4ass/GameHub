@@ -114,8 +114,6 @@ public class DashboardController {
         boolean customer = user instanceof Customer;
         cartButton.setVisible(customer);
         cartButton.setManaged(customer);
-        profileButton.setVisible(customer);
-        profileButton.setManaged(customer);
         balanceLabel.setVisible(customer);
         balanceLabel.setManaged(customer);
 
@@ -420,15 +418,14 @@ public class DashboardController {
         }
     }
 
-    /** Menampilkan informasi akun yang sedang login beserta ringkasan library. */
-    private void tampilkanProfil() {
+    /** Menampilkan informasi akun yang sedang login; isi detail menyesuaikan peran pengguna. */
+    private void tampilkanProfil() throws SQLException {
         User user = context.getPenggunaAktif();
         contentRoot.getChildren().add(judul("PROFIL", "Informasi akun GameHub."));
         VBox details = kartu(barisDetail("ID User", user.getIdUser()), barisDetail("Username", user.getNamaPengguna()),
-                barisDetail("Email", user.getEmail()), barisDetail("Peran", namaPeran(user)),
-                barisDetail("Saldo", formatRupiah(user.getSaldo())));
-        if (user instanceof Developer developer) details.getChildren().add(barisDetail("Studio", developer.getNamaStudio()));
+                barisDetail("Email", user.getEmail()), barisDetail("Peran", namaPeran(user)));
         if (user instanceof Customer customer) {
+            details.getChildren().add(barisDetail("Saldo", formatRupiah(customer.getSaldo())));
             try {
                 service.ambilKoleksi(customer);
                 details.getChildren().add(barisDetail("Game di Library", String.valueOf(customer.getKoleksi().getJumlahGame())));
@@ -436,10 +433,26 @@ public class DashboardController {
                 details.getChildren().add(barisDetail("Library", "Gagal dibaca"));
             }
         }
+        if (user instanceof Developer developer) {
+            DeveloperSummary summary = service.ringkasanDeveloper(developer);
+            details.getChildren().addAll(barisDetail("Studio", developer.getNamaStudio()),
+                    barisDetail("Game Saya", String.valueOf(summary.jumlahGame())),
+                    barisDetail("Total Terjual", String.valueOf(summary.jumlahPenjualan())),
+                    barisDetail("Pendapatan (70%)", formatRupiah(summary.pendapatan())));
+        }
+        if (user instanceof Admin) {
+            AdminSummary summary = service.ringkasanAdmin();
+            details.getChildren().addAll(barisDetail("Total Akun", String.valueOf(summary.jumlahAkun())),
+                    barisDetail("Game Terbit", String.valueOf(summary.gameTerbit())),
+                    barisDetail("Antrean Review", String.valueOf(summary.gameDalamReview())));
+        }
         contentRoot.getChildren().add(details);
-        contentRoot.getChildren().add(new HBox(10,
-                tombol("LIHAT SALDO", "primary-button", () -> bukaHalaman("balance")),
-                tombol("KELUAR", "danger-button", this::keluar)));
+        HBox actions = new HBox(10);
+        if (user instanceof Customer) {
+            actions.getChildren().add(tombol("LIHAT SALDO", "primary-button", () -> bukaHalaman("balance")));
+        }
+        actions.getChildren().add(tombol("KELUAR", "danger-button", this::keluar));
+        contentRoot.getChildren().add(actions);
     }
 
     /** Menampilkan ringkasan penjualan developer dan daftar game miliknya. */
