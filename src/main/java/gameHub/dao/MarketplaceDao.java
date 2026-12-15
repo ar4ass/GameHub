@@ -4,6 +4,9 @@ import gameHub.koneksi.Koneksi;
 
 import gameHub.model.Customer;
 import gameHub.model.GameStatus;
+import gameHub.model.Pembayaran;
+import gameHub.model.PembayaranEWallet;
+import gameHub.model.PembayaranTransferBank;
 import gameHub.service.dto.BalanceRecord;
 import gameHub.service.dto.GameRecord;
 import gameHub.service.dto.NotificationRecord;
@@ -16,14 +19,12 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Pattern;
 
 /**
  * DAO untuk transaksi marketplace: keranjang, library, saldo E-Wallet, checkout,
  * struk, dan notifikasi. Semua operasi tulis memakai transaksi database agar konsisten.
  */
 public class MarketplaceDao {
-    private static final Pattern REKENING_BANK = Pattern.compile("\\d{8,16}");
     private final GameDao gameDao;
     private final UserDao userDao;
 
@@ -167,19 +168,15 @@ public class MarketplaceDao {
      * memindahkan game ke Library, mencatat pendapatan developer, lalu mengembalikan struk.
      */
     public TransactionRecord prosesCheckout(Customer customer, String method, String bankAccount) throws SQLException {
-        if (!method.equals("E-Wallet") && !method.equals("Transfer Bank")) throw new IllegalArgumentException("Metode pembayaran tidak dikenal.");
-        if (method.equals("Transfer Bank") && (bankAccount == null || !REKENING_BANK.matcher(bankAccount.trim()).matches())) {
-            throw new IllegalArgumentException("Nomor rekening harus 8 sampai 16 digit.");
-        }
-
         String transactionId = userDao.idBerikutnya("transaksi", "id_transaksi", "TX");
         try (Connection connection = Koneksi.buka()) {
             connection.setAutoCommit(false);
             try {
+                Pembayaran pembayaran = siapkanPembayaran(method, bankAccount, customer, connection, transactionId);
                 List<BarisCheckout> lines = bacaBarisCheckout(connection, customer.getIdCustomer());
                 if (lines.isEmpty()) throw new SQLException("Keranjang kosong.");
                 double total = lines.stream().mapToDouble(BarisCheckout::harga).sum();
-                if (method.equals("E-Wallet") && !userDao.potongSaldoJikaCukup(connection, customer.getIdCustomer(), total)) {
+                if (!bayar(pembayaran, total)) {
                     throw new SaldoTidakCukupException();
                 }
 
@@ -226,7 +223,6 @@ public class MarketplaceDao {
                     }
                     beriTahuDeveloper(connection, line.idGame(), "Game terjual kepada " + customer.getNamaPengguna() + ". Pendapatan developer: " + formatRupiah(line.harga() * 0.70));
                 }
-                if (method.equals("E-Wallet")) sisipkanRiwayatSaldo(connection, customer.getIdCustomer(), "Pembelian " + transactionId, -total);
                 beriTahuPengguna(connection, customer.getIdCustomer(), "Pembayaran " + transactionId + " berhasil.");
                 try (PreparedStatement clear = connection.prepareStatement("DELETE FROM keranjang WHERE id_user=?")) {
                     clear.setString(1, customer.getIdCustomer());
@@ -238,22 +234,26 @@ public class MarketplaceDao {
                 throw exception;
             }
         }
-
-        if (method.equals("E-Wallet")) {
-            double paid = cariTotalTransaksi(transactionId);
-            if (paid > 0) customer.kurangiSaldo(paid);
-        }
         return ambilSatuTransaksi(transactionId).orElseThrow(() -> new SQLException("Struk transaksi tidak ditemukan setelah checkout."));
     }
 
-    /** Mengambil total nominal satu transaksi. */
-    private double cariTotalTransaksi(String transactionId) throws SQLException {
-        try (Connection connection = Koneksi.buka(); PreparedStatement statement = connection.prepareStatement("SELECT total FROM transaksi WHERE id_transaksi=?")) {
-            statement.setString(1, transactionId);
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) throw new SQLException("Transaksi tidak ditemukan.");
-                return result.getDouble(1);
-            }
+    /** Memilih implementasi Pembayaran sesuai metode yang dipilih pembeli. */
+    private Pembayaran siapkanPembayaran(String method, String bankAccount, Customer customer,
+                                         Connection connection, String transactionId) {
+        return switch (method) {
+            case "E-Wallet" -> new PembayaranEWallet(customer, userDao, connection, transactionId);
+            case "Transfer Bank" -> new PembayaranTransferBank(bankAccount);
+            default -> throw new IllegalArgumentException("Metode pembayaran tidak dikenal.");
+        };
+    }
+
+    /** Menjalankan pembayaran lewat interface Pembayaran; SQLException dari implementasi diteruskan apa adanya. */
+    private boolean bayar(Pembayaran pembayaran, double total) throws SQLException {
+        try {
+            return pembayaran.bayar(total);
+        } catch (RuntimeException exception) {
+            if (exception.getCause() instanceof SQLException sqlException) throw sqlException;
+            throw exception;
         }
     }
 
